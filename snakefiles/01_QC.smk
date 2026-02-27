@@ -1,4 +1,9 @@
-configfile: "config/config.yaml" # 
+configfile: "config/config.yaml" #
+
+# Define base directories for wildcards
+BASE_OUT = config["output"]["fastqc_raw"].replace("fastqc_raw/", "")
+BASE_LOG = config["log"]["fastqc_raw"].replace("fastqc_raw/", "")
+run_mode = config.get("mode", "raw")
 
 # Global wildcard extraction based on the raw dataset
 (SAMPLES,) = glob_wildcards(config["input"]["fastq"] + "E{sample}_seq3_R1_001.fastq.gz")
@@ -11,17 +16,17 @@ rule all:
     Execution
     ---------
     ```
-    pixi run snakemake \
+    PYTHONNOUSERSITE=1 pixi run snakemake \
         -s snakefiles/01_QC.smk \
         --use-apptainer \
-        --configfile config/config.yaml \ 
-        -c 6
+        --configfile config/config.yaml \
+        --profile config/slurm-profile/ \
+        -c 6 --config mode=[raw,clean] \
+        --apptainer-args "--bind /scratch/users/USER/1-preprocessing --bind /scratch/projects/DATA"
     ```
     """
     input:
-        # Requesting both condition targets forces Snakemake to run the pipeline for both data states
-        config["output"]["fastqc_raw"] + "multiqc_report.html",
-        config["output"]["fastqc_clean"] + "multiqc_report.html"
+        config["output"][f"fastqc_{run_mode}"] + "multiqc_report.html"
 
 # Helper function to dynamically map the correct input files based on the {condition} wildcard
 def get_fastqc_inputs(wildcards):
@@ -46,16 +51,15 @@ rule FastQC:
     input:
         unpack(get_fastqc_inputs)
     output:
-        R1_html = config["output"]["fastqc_{condition}"] + "{sample}/E{sample}_seq3_R1_{suffix}_fastqc.html",
-        R2_html = config["output"]["fastqc_{condition}"] + "{sample}/E{sample}_seq3_R2_{suffix}_fastqc.html",
-        R1_zip  = config["output"]["fastqc_{condition}"] + "{sample}/E{sample}_seq3_R1_{suffix}_fastqc.zip",
-        R2_zip  = config["output"]["fastqc_{condition}"] + "{sample}/E{sample}_seq3_R2_{suffix}_fastqc.zip"
+        R1_html = BASE_OUT + "fastqc_{condition}/{sample}/E{sample}_seq3_R1_{suffix}_fastqc.html",
+        R2_html = BASE_OUT + "fastqc_{condition}/{sample}/E{sample}_seq3_R2_{suffix}_fastqc.html",
+        R1_zip  = BASE_OUT + "fastqc_{condition}/{sample}/E{sample}_seq3_R1_{suffix}_fastqc.zip",
+        R2_zip  = BASE_OUT + "fastqc_{condition}/{sample}/E{sample}_seq3_R2_{suffix}_fastqc.zip"
     params:
-        # Dynamically sets the output directory to isolate sample files as defined in cahierdelabo.md
         dir = lambda wildcards, output: os.path.dirname(output.R1_html),
-        threads = config["threads"]
+        threads = config["params"]["fastqc"]["threads"]
     log:
-        config["log"]["fastqc_{condition}"] + "{sample}.log"
+        BASE_LOG + "fastqc_{condition}/{sample}_{suffix}.log"
     container:
         config["container"] + "fastqc.sif"
     shell:
@@ -72,17 +76,17 @@ rule MultiQC:
         """--- MultiQC report ---"""
     input:
         lambda wildcards: expand(
-            [config["output"][f"fastqc_{wildcards.condition}"] + "{sample}/E{sample}_seq3_R1_{suffix}_fastqc.zip",
-             config["output"][f"fastqc_{wildcards.condition}"] + "{sample}/E{sample}_seq3_R2_{suffix}_fastqc.zip"],
+            [BASE_OUT + f"fastqc_{wildcards.condition}/{{sample}}/E{{sample}}_seq3_R1_{{suffix}}_fastqc.zip",
+             BASE_OUT + f"fastqc_{wildcards.condition}/{{sample}}/E{{sample}}_seq3_R2_{{suffix}}_fastqc.zip"],
             sample=SAMPLES,
             suffix=get_fastqc_suffix(wildcards)
         )
     output:
-        report = config["output"]["fastqc_{condition}"] + "multiqc_report.html"
+        report = BASE_OUT + "fastqc_{condition}/multiqc_report.html"
     params:
         report_path = lambda wildcards, output: os.path.dirname(output.report)
     log:
-        config["log"]["multiqc_{condition}"] + "multiqc.log"
+        BASE_LOG + "multiqc_{condition}/multiqc.log"
     container:
         config["container"] + "multiqc.sif"
     shell:

@@ -1,5 +1,5 @@
 executor: slurm
-jobs: 100
+jobs: 50
 latency-wait: 60
 
 slurm-logdir: "slurm_logs"
