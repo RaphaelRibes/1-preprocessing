@@ -1,0 +1,14 @@
+[workspace]
+channels = ["conda-forge", "bioconda"]
+name = "1-preprocessing"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+[tasks]
+
+[dependencies]
+python = "3.12.*"
+apptainer = ">=1.4.5,<2"
+
+[pypi-dependencies]
+snakemake = "==9.16.2"

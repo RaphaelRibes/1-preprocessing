@@ -1,0 +1,10 @@
+[workspace]
+channels = ["conda-forge", "bioconda"]
+name = "3-fastp"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+[tasks]
+
+[dependencies]
+fastp = ">=1.1.0,<2"
