@@ -4,7 +4,7 @@ configfile: "config/config.yaml"
 BASE_LOG = config["log"]["dedup"].replace("dedup/","")
 
 # Global wildcard extraction based on the raw dataset
-(PREFIXES,) = glob_wildcards(config["input"]["fastq"] + "{prefix}_R1_001.fastq.gz")
+(PREFIXES,) = glob_wildcards(config["input"]["fastq"] + "{prefix}_R1_001.fastq")
 READS = ["R1", "R2"]
 
 rule all:
@@ -31,7 +31,7 @@ rule fdedup:
     message:
         """--- Deduplication on {wildcards.prefix} ({wildcards.read}) ---"""
     input:
-        fastq=config["input"]["fastq"] + "{prefix}_{read}_001.fastq.gz"
+        fastq=config["input"]["fastq"] + "{prefix}_{read}_001.fastq"
     output:
         fastq=config["output"]["dedup"] + "{prefix}_{read}_001_dedup.fastq"
     log:

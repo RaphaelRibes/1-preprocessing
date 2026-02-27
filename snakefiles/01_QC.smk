@@ -7,7 +7,7 @@ run_mode = config.get("mode", "raw")
 
 # Global wildcard extraction based on the raw dataset
 # Remplacement de l'extraction stricte par un préfixe global
-(PREFIXES,) = glob_wildcards(config["input"]["fastq"] + "{prefix}_R1_001.fastq.gz")
+(PREFIXES,) = glob_wildcards(config["input"]["fastq"] + "{prefix}_R1_001.fastq")
 
 rule all:
     """
@@ -33,13 +33,13 @@ rule all:
 def get_fastqc_inputs(wildcards):
     if wildcards.condition == "raw":
         return {
-            "R1": config["input"]["fastq"] + f"{wildcards.prefix}_R1_001.fastq.gz",
-            "R2": config["input"]["fastq"] + f"{wildcards.prefix}_R2_001.fastq.gz"
+            "R1": config["input"]["fastq"] + f"{wildcards.prefix}_R1_001.fastq",
+            "R2": config["input"]["fastq"] + f"{wildcards.prefix}_R2_001.fastq"
         }
     elif wildcards.condition == "clean":
         return {
-            "R1": config["output"]["trim"] + f"{wildcards.prefix}_R1_clean.fastq.gz",
-            "R2": config["output"]["trim"] + f"{wildcards.prefix}_R2_clean.fastq.gz"
+            "R1": config["output"]["trim"] + f"{wildcards.prefix}_R1_clean.fastq",
+            "R2": config["output"]["trim"] + f"{wildcards.prefix}_R2_clean.fastq"
         }
 
 # Helper function to predict the FastQC output filename suffixes
