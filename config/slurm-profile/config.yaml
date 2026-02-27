@@ -6,9 +6,22 @@ slurm-logdir: "slurm_logs"
 slurm-keep-successful-logs: True
 slurm-efficiency-report: True
 
+resources:
+  cpus: 50
+
 default-resources:
   slurm_partition: "cpu-dedicated"
   slurm_account: "dedicated-cpu@cirad"
   runtime: 60
   mem_mb: 2000
   cpus: 1
+
+set-threads:
+  kraken2: 3
+  fastp: 6
+
+set-resources:
+  kraken2:
+    mem_mb: 6000
+  fdedup:
+    mem_mb: 4000

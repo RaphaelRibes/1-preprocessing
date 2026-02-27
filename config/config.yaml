@@ -16,8 +16,6 @@ container: "containers/"
 
 # Tool-specific parameters
 params:
-  fastqc:
-    threads: 1
   fastp:
     trim: 15
     qual: 20

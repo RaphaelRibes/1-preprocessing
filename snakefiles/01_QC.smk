@@ -1,4 +1,4 @@
-configfile: "config/config.yaml" #
+configfile: "config/config.yaml"
 
 # Define base directories for wildcards
 BASE_OUT = config["output"]["fastqc_raw"].replace("fastqc_raw/", "")
@@ -6,7 +6,8 @@ BASE_LOG = config["log"]["fastqc_raw"].replace("fastqc_raw/", "")
 run_mode = config.get("mode", "raw")
 
 # Global wildcard extraction based on the raw dataset
-(SAMPLES,) = glob_wildcards(config["input"]["fastq"] + "E{sample}_seq3_R1_001.fastq.gz")
+# Remplacement de l'extraction stricte par un préfixe global
+(PREFIXES,) = glob_wildcards(config["input"]["fastq"] + "{prefix}_R1_001.fastq.gz")
 
 rule all:
     """
@@ -32,13 +33,13 @@ rule all:
 def get_fastqc_inputs(wildcards):
     if wildcards.condition == "raw":
         return {
-            "R1": config["input"]["fastq"] + f"E{wildcards.sample}_seq3_R1_001.fastq.gz",
-            "R2": config["input"]["fastq"] + f"E{wildcards.sample}_seq3_R2_001.fastq.gz"
+            "R1": config["input"]["fastq"] + f"{wildcards.prefix}_R1_001.fastq.gz",
+            "R2": config["input"]["fastq"] + f"{wildcards.prefix}_R2_001.fastq.gz"
         }
     elif wildcards.condition == "clean":
         return {
-            "R1": config["output"]["trim"] + f"E{wildcards.sample}_seq3_R1_clean.fastq.gz",
-            "R2": config["output"]["trim"] + f"E{wildcards.sample}_seq3_R2_clean.fastq.gz"
+            "R1": config["output"]["trim"] + f"{wildcards.prefix}_R1_clean.fastq.gz",
+            "R2": config["output"]["trim"] + f"{wildcards.prefix}_R2_clean.fastq.gz"
         }
 
 # Helper function to predict the FastQC output filename suffixes
@@ -51,23 +52,28 @@ rule FastQC:
     input:
         unpack(get_fastqc_inputs)
     output:
-        R1_html = BASE_OUT + "fastqc_{condition}/{sample}/E{sample}_seq3_R1_{suffix}_fastqc.html",
-        R2_html = BASE_OUT + "fastqc_{condition}/{sample}/E{sample}_seq3_R2_{suffix}_fastqc.html",
-        R1_zip  = BASE_OUT + "fastqc_{condition}/{sample}/E{sample}_seq3_R1_{suffix}_fastqc.zip",
-        R2_zip  = BASE_OUT + "fastqc_{condition}/{sample}/E{sample}_seq3_R2_{suffix}_fastqc.zip"
+        # Adaptation des chemins de sortie pour utiliser {prefix}
+        R1_html = BASE_OUT + "fastqc_{condition}/{prefix}/{prefix}_R1_{suffix}_fastqc.html",
+        R2_html = BASE_OUT + "fastqc_{condition}/{prefix}/{prefix}_R2_{suffix}_fastqc.html",
+        R1_zip  = BASE_OUT + "fastqc_{condition}/{prefix}/{prefix}_R1_{suffix}_fastqc.zip",
+        R2_zip  = BASE_OUT + "fastqc_{condition}/{prefix}/{prefix}_R2_{suffix}_fastqc.zip"
     params:
         dir = lambda wildcards, output: os.path.dirname(output.R1_html),
-        threads = config["params"]["fastqc"]["threads"]
     log:
-        BASE_LOG + "fastqc_{condition}/{sample}_{suffix}.log"
+        BASE_LOG + "fastqc_{condition}/{prefix}_{suffix}.log"
     container:
         config["container"] + "fastqc.sif"
+    resources:
+        jobname="fastQC_{prefix}",
+        cpus=1,
+        mem_mb=2000
     shell:
         """
         mkdir -p {params.dir}
         fastqc {input.R1} {input.R2} \
-                --threads {params.threads} \
+                --threads {resources.cpus} \
                 --outdir {params.dir} \
+                --memory {resources.mem_mb} \
                 2> {log}
         """
 
@@ -75,10 +81,11 @@ rule MultiQC:
     message:
         """--- MultiQC report ---"""
     input:
+        # L'expand boucle maintenant sur PREFIXES au lieu de SAMPLES
         lambda wildcards: expand(
-            [BASE_OUT + f"fastqc_{wildcards.condition}/{{sample}}/E{{sample}}_seq3_R1_{{suffix}}_fastqc.zip",
-             BASE_OUT + f"fastqc_{wildcards.condition}/{{sample}}/E{{sample}}_seq3_R2_{{suffix}}_fastqc.zip"],
-            sample=SAMPLES,
+            [BASE_OUT + f"fastqc_{wildcards.condition}/{{prefix}}/{{prefix}}_R1_{{suffix}}_fastqc.zip",
+             BASE_OUT + f"fastqc_{wildcards.condition}/{{prefix}}/{{prefix}}_R2_{{suffix}}_fastqc.zip"],
+            prefix=PREFIXES,
             suffix=get_fastqc_suffix(wildcards)
         )
     output:

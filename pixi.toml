@@ -5,12 +5,40 @@ platforms = ["linux-64"]
 version = "0.1.0"
 
 [tasks]
+01-unlock = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/01_QC.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --config mode=raw --unlock"
+01-dryrun = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/01_QC.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --config mode=raw -n"
+01-run    = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/01_QC.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --config mode=raw --apptainer-args \"--bind /scratch/users/USER/1-preprocessing --bind /scratch/projects/DATA\""
+
+02-unlock = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/02_dedup.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --unlock"
+02-dryrun = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/02_dedup.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ -n"
+02-run    = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/02_dedup.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --apptainer-args \"--bind /scratch/users/USER/1-preprocessing --bind /scratch/projects/DATA\""
+
+03-unlock = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/03_decont.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --unlock"
+03-dryrun = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/03_decont.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ -n"
+03-run    = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/03_decont.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --apptainer-args \"--bind /scratch/users/USER/1-preprocessing --bind /scratch/projects/DATA\""
+
+04-unlock = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/04_trim.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --unlock"
+04-dryrun = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/04_trim.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ -n"
+04-run    = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/04_trim.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --apptainer-args \"--bind /scratch/users/USER/1-preprocessing --bind /scratch/projects/DATA\""
+
+05-unlock = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/01_QC.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --config mode=clean --unlock"
+05-dryrun = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/01_QC.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --config mode=clean -n"
+05-run    = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/01_QC.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --config mode=clean --apptainer-args \"--bind /scratch/users/USER/1-preprocessing --bind /scratch/projects/DATA\""
 
 [dependencies]
 python = "3.12.*"
 apptainer = ">=1.4.5,<2"
 pixi-pycharm = ">=0.0.10,<0.0.11"
 
+[feature.rapport.tasks.compile_rapport]
+cmd = "typst compile --root . rapport*.typ"
+
+[feature.rapport.dependencies]
+typst = "*"
+
 [pypi-dependencies]
 snakemake = "==8.27.1"
 snakemake-executor-plugin-slurm = ">=2.3.1, <3"
+
+[environments]
+rapport = ["rapport"]
