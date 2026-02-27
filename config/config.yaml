@@ -1,0 +1,32 @@
+input:
+  fastq: "/scratch/projects/DATA/data/"
+
+output:
+  fastqc_raw: "/scratch/projects/DATA/outputs/fastqc_raw/"
+  dedup: "/scratch/projects/DATA/outputs/dedup/"
+  decont: "/scratch/projects/DATA/outputs/decont/"
+  trim: "/scratch/projects/DATA/outputs/trim/"
+  fastqc_clean: "/scratch/projects/DATA/outputs/fastqc_clean/"
+
+databases:
+  kraken2: "/scratch/projects/DATA/databases/1-k2/"
+
+# Path to the directory containing all .sif files
+container: "containers/"
+
+# Tool-specific parameters
+params:
+  fastp:
+    trim: 15
+    qual: 20
+    min_length: 80
+
+# Logging directories
+log:
+  fastqc_raw: "logs/fastqc_raw/"
+  multiqc_raw: "logs/multiqc_raw/"
+  fastqc_clean: "logs/fastqc_clean/"
+  multiqc_clean: "logs/multiqc_clean/"
+  dedup: "logs/dedup/"
+  decont: "logs/decont/"
+  trim: "logs/trim/"

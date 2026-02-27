@@ -5,4 +5,5 @@
 
 # containers
 containers/*.sif
-containers/*/.pixi
+containers/*/.pixi/*
+databases/1-k2/*.k2d
