@@ -9,7 +9,7 @@ output:
   fastqc_clean: "/scratch/projects/DATA/outputs/fastqc_clean/"
 
 databases:
-  kraken2: "/scratch/projects/DATA/databases/1-k2/"
+  kraken2: "databases/1-k2/"
 
 # Path to the directory containing all .sif files
 container: "containers/"

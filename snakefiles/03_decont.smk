@@ -39,7 +39,6 @@ rule kraken2:
         report=config["output"]["decont"] + "reports/{prefix}_report.txt"
     params:
         db=config["databases"]["kraken2"],
-        # Kraken2 requires the '#' character to define where the 1 and 2 go for paired reads
         unclass_template=config["output"]["decont"] + "{prefix}_R#_001_dedup_decont.fastq"
     resources:
         jobname="kraken2_{prefix}",
@@ -51,7 +50,6 @@ rule kraken2:
         config["container"] + "kraken2.sif"
     shell:
         """
-        # Ensure the report directory exists
         mkdir -p $(dirname {output.report})
 
         kraken2 \\
