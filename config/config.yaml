@@ -3,6 +3,7 @@ input:
 
 output:
   fastqc_raw: "/scratch/projects/DATA/outputs/fastqc_raw/"
+  pairing: "/scratch/projects/DATA/outputs/pairing/"
   dedup: "/scratch/projects/DATA/outputs/dedup/"
   decont: "/scratch/projects/DATA/outputs/decont/"
   trim: "/scratch/projects/DATA/outputs/trim/"
@@ -21,10 +22,10 @@ params:
     qual: 20
     min_length: 80
 
-# Logging directories
 log:
   fastqc_raw: "logs/fastqc_raw/"
   multiqc_raw: "logs/multiqc_raw/"
+  pairing: "logs/pairing/"
   fastqc_clean: "logs/fastqc_clean/"
   multiqc_clean: "logs/multiqc_clean/"
   dedup: "logs/dedup/"
