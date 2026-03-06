@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=QC
+#SBATCH --job-name=QC_raw
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=1G

@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=dedup
+#SBATCH --job-name=QC_clean
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=1G

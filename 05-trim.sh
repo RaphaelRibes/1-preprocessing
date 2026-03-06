@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=dedup
+#SBATCH --job-name=trim
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=1G
