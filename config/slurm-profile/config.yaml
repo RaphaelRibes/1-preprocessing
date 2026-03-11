@@ -27,3 +27,6 @@ set-resources:
     mem_mb: 32000
     slurm_account: "dedicated-cpu@cirad-normal"
     runtime: 2880
+  fastp_rmadap:
+    slurm_account: "dedicated-cpu@cirad-normal"
+    runtime: 2880
