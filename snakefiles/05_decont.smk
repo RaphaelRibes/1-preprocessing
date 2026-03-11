@@ -79,7 +79,7 @@ rule bowtie2_decont:
         """
         bowtie2 --mm \\
             -p {resources.cpus_per_task} \\
-            --very-sensitive \\
+            --very-sensitive --score-min L,0,-0.2 \\
             -x {input.idx_dir}/{params[prefix]} \\
             -1 {input.r1} -2 {input.r2} \\
             --un-conc {params[un_conc_template]} \\
