@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=QC_clean
+#SBATCH --job-name=rmadap
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=1G
@@ -7,4 +7,4 @@
 #SBATCH --partition=cpu-dedicated
 #SBATCH --account=dedicated-cpu@cirad-normal
 
-pixi run 06-run
+pixi run 04-run

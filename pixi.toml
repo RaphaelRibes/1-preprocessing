@@ -17,17 +17,21 @@ version = "0.1.0"
 03-dryrun = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/03_dedup.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ -n"
 03-run    = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/03_dedup.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --apptainer-args \"--bind /scratch/users/USER/1-preprocessing --bind /scratch/projects/DATA\" --rerun-incomplete"
 
-04-unlock = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/04_decont.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --unlock"
-04-dryrun = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/04_decont.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ -n"
-04-run    = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/04_decont.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --apptainer-args \"--bind /scratch/users/USER/1-preprocessing --bind /scratch/projects/DATA\" --rerun-incomplete"
+04-unlock = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/04_rmadap.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --unlock"
+04-dryrun = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/04_rmadap.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ -n"
+04-run    = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/04_rmadap.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --apptainer-args \"--bind /scratch/users/USER/1-preprocessing --bind /scratch/projects/DATA\" --rerun-incomplete"
 
-05-unlock = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/05_trim.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --unlock"
-05-dryrun = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/05_trim.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ -n"
-05-run    = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/05_trim.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --apptainer-args \"--bind /scratch/users/USER/1-preprocessing --bind /scratch/projects/DATA\" --rerun-incomplete"
+05-unlock = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/05_decont.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --unlock"
+05-dryrun = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/05_decont.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ -n"
+05-run    = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/05_decont.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --apptainer-args \"--bind /scratch/users/USER/1-preprocessing --bind /scratch/projects/DATA\" --rerun-incomplete"
 
-06-unlock = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/01_QC.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --config mode=clean --unlock"
-06-dryrun = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/01_QC.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --config mode=clean -n"
-06-run    = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/01_QC.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --config mode=clean --apptainer-args \"--bind /scratch/users/USER/1-preprocessing --bind /scratch/projects/DATA\" --rerun-incomplete"
+06-unlock = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/06_trim.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --unlock"
+06-dryrun = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/06_trim.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ -n"
+06-run    = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/06_trim.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --apptainer-args \"--bind /scratch/users/USER/1-preprocessing --bind /scratch/projects/DATA\" --rerun-incomplete"
+
+07-unlock = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/01_QC.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --config mode=clean --unlock"
+07-dryrun = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/01_QC.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --config mode=clean -n"
+07-run    = "PYTHONNOUSERSITE=1  snakemake -s snakefiles/01_QC.smk --use-apptainer --configfile config/config.yaml --profile config/slurm-profile/ --config mode=clean --apptainer-args \"--bind /scratch/users/USER/1-preprocessing --bind /scratch/projects/DATA\" --rerun-incomplete"
 
 [dependencies]
 python = "3.12.*"

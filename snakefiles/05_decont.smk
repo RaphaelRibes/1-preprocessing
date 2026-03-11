@@ -3,12 +3,12 @@ import os
 
 BASE_LOG = config.get("log",{}).get("decont","outputs/logs/decont/").replace("decont/","")
 
-(PREFIXES,) = glob_wildcards(config["output"]["dedup"] + "{prefix}_R1_001_dedup.fastq")
+(PREFIXES,) = glob_wildcards(config["output"]["rmadap"] + "{prefix}_R1_001_dedup_rmadap.fastq")
 
 rule all:
     input:
-        expand(config["output"]["decont"] + "{prefix}_R1_001_dedup_decont.fastq",prefix=PREFIXES),
-        expand(config["output"]["decont"] + "{prefix}_R2_001_dedup_decont.fastq",prefix=PREFIXES)
+        expand(config["output"]["decont"] + "{prefix}_R1_001_dedup_rmadap_decont.fastq",prefix=PREFIXES),
+        expand(config["output"]["decont"] + "{prefix}_R2_001_dedup_rmadap_decont.fastq",prefix=PREFIXES)
 
 # 1. Download each genome dynamically based on the config URLs
 rule download_genomes:
@@ -58,16 +58,16 @@ rule build_bowtie2_index:
 # 3. Decontaminate the reads
 rule bowtie2_decont:
     input:
-        r1=config["output"]["dedup"] + "{prefix}_R1_001_dedup.fastq",
-        r2=config["output"]["dedup"] + "{prefix}_R2_001_dedup.fastq",
+        r1=config["output"]["rmadap"] + "{prefix}_R1_001_dedup_rmadap.fastq",
+        r2=config["output"]["rmadap"] + "{prefix}_R2_001_dedup_rmadap.fastq",
         idx_dir=config["databases"]["bowtie2_index_dir"]
     output:
-        r1=config["output"]["decont"] + "{prefix}_R1_001_dedup_decont.fastq",
-        r2=config["output"]["decont"] + "{prefix}_R2_001_dedup_decont.fastq",
+        r1=config["output"]["decont"] + "{prefix}_R1_001_dedup_rmadap_decont.fastq",
+        r2=config["output"]["decont"] + "{prefix}_R2_001_dedup_rmadap_decont.fastq",
         metrics=config["output"]["decont"] + "{prefix}_bowtie2_metrics.txt"
     params:
         prefix=config["databases"]["bowtie2_prefix"],
-        un_conc_template=config["output"]["decont"] + "{prefix}_R%_001_dedup_decont.fastq"
+        un_conc_template=config["output"]["decont"] + "{prefix}_R%_001_dedup_rmadap_decont.fastq"
     resources:
         cpus_per_task=12,
         mem_mb=32000
