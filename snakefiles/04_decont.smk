@@ -1,93 +1,88 @@
 configfile: "config/config.yaml"
 import os
 
-# Define base directory for logs
 BASE_LOG = config.get("log",{}).get("decont","outputs/logs/decont/").replace("decont/","")
 
-# Global wildcard extraction based on the deduplicated dataset
 (PREFIXES,) = glob_wildcards(config["output"]["dedup"] + "{prefix}_R1_001_dedup.fastq")
 
 rule all:
     input:
-        expand(config["output"]["decont"] + "{prefix}_R1_001_dedup_decont.fastq", prefix=PREFIXES),
-        expand(config["output"]["decont"] + "{prefix}_R2_001_dedup_decont.fastq", prefix=PREFIXES)
+        expand(config["output"]["decont"] + "{prefix}_R1_001_dedup_decont.fastq",prefix=PREFIXES),
+        expand(config["output"]["decont"] + "{prefix}_R2_001_dedup_decont.fastq",prefix=PREFIXES)
 
-# 1. Checkpoint to dynamically split files
-checkpoint split_fastq:
+# 1. Download each genome dynamically based on the config URLs
+rule download_genomes:
+    output:
+        config["databases"]["genomes_dir"] + "{genome}.fna.gz"
+    params:
+        url=lambda wildcards: config["genomes"][wildcards.genome]
+    log:
+        BASE_LOG + "download_{genome}.log"
+    shell:
+        # Changed to bracket notation and used wget's native -o flag for logging
+        """
+        wget -c {params[url]} -O {output} -o {log}
+        """
+
+# 2. Concatenate and build the Bowtie2 index
+rule build_bowtie2_index:
+    input:
+        expand(config["databases"]["genomes_dir"] + "{genome}.fna.gz",genome=config["genomes"].keys())
+    output:
+        idx_dir=directory(config["databases"]["bowtie2_index_dir"])
+    params:
+        prefix=config["databases"]["bowtie2_prefix"]
+    resources:
+        cpus_per_task=8,
+        mem_mb=32000
+    log:
+        BASE_LOG + "build_bowtie2_index.log"
+    container:
+        config["container"] + "bowtie2.sif"
+    shell:
+        """
+        mkdir -p {output.idx_dir}
+
+        # 1. Decompress safely to a temporary flat file
+        zcat {input} > {output.idx_dir}/temp_combined.fna
+
+        # 2. Build the LARGE index from the flat file
+        bowtie2-build --large-index --threads {resources.cpus_per_task} \\
+            {output.idx_dir}/temp_combined.fna \\
+            {output.idx_dir}/{params[prefix]} > {log} 2>&1
+
+        # 3. Nuke the temporary flat file immediately to save storage
+        rm {output.idx_dir}/temp_combined.fna
+        """
+
+# 3. Decontaminate the reads
+rule bowtie2_decont:
     input:
         r1=config["output"]["dedup"] + "{prefix}_R1_001_dedup.fastq",
-        r2=config["output"]["dedup"] + "{prefix}_R2_001_dedup.fastq"
-    output:
-        out_dir=temp(directory(config["output"]["dedup"] + "{prefix}_chunks"))
-    resources:
-        cpus_per_task=4
-    container:
-        config["container"] + "seqkit.sif"
-    shell:
-        """
-        mkdir -p {output.out_dir}
-        # seqkit splits paired reads synchronously by amount (-s)
-        seqkit split2 -j {resources.cpus_per_task} -s 10000000 -1 {input.r1} -2 {input.r2} -O {output.out_dir}
-        """
-
-# 2. Kraken2 rule acting on individual chunks
-rule kraken2_chunk:
-    input:
-        r1=config["output"]["dedup"] + "{prefix}_chunks/{prefix}_R1_001_dedup.part_{chunk}.fastq",
-        r2=config["output"]["dedup"] + "{prefix}_chunks/{prefix}_R2_001_dedup.part_{chunk}.fastq"
-    output:
-        r1=temp(config["output"]["decont"] + "chunks/{prefix}/{chunk}_R_1_decont.fastq"),
-        r2=temp(config["output"]["decont"] + "chunks/{prefix}/{chunk}_R_2_decont.fastq"),
-        report=config["output"]["decont"] + "chunks/{prefix}/{chunk}_report.txt"
-    params:
-        db=config["databases"]["kraken2"],
-        unclass_template=config["output"]["decont"] + "chunks/{prefix}/{chunk}_R#_decont.fastq"
-    resources:
-        jobname="kraken2_{prefix}_{chunk}",
-        cpus_per_task=8,
-        mem_mb=6000
-    log:
-        BASE_LOG + "decont/{prefix}_{chunk}_kraken2.log"
-    container:
-        config["container"] + "kraken2.sif"
-    shell:
-        """
-        mkdir -p $(dirname {output.report}) 
-
-        kraken2 \\
-            --db {params.db} \\
-            --paired \\
-            --threads {resources.cpus_per_task} \\
-            --memory-mapping \\
-            --quick \\
-            --use-names \\
-            --report {output.report} \\
-            --unclassified-out "{params.unclass_template}" \\
-            --output - \\
-            {input.r1} {input.r2} 2> {log} 
-        """
-
-# 3. Aggregation functions explicitly defined for R1 and R2
-def get_r1_chunks(wildcards):
-    checkpoint_output = checkpoints.split_fastq.get(prefix=wildcards.prefix).output.out_dir
-    chunks = glob_wildcards(os.path.join(checkpoint_output, wildcards.prefix + "_R1_001_dedup.part_{chunk}.fastq")).chunk
-    return expand(config["output"]["decont"] + "chunks/{prefix}/{chunk}_R_1_decont.fastq", prefix=wildcards.prefix, chunk=sorted(chunks))
-
-def get_r2_chunks(wildcards):
-    checkpoint_output = checkpoints.split_fastq.get(prefix=wildcards.prefix).output.out_dir
-    chunks = glob_wildcards(os.path.join(checkpoint_output, wildcards.prefix + "_R1_001_dedup.part_{chunk}.fastq")).chunk
-    return expand(config["output"]["decont"] + "chunks/{prefix}/{chunk}_R_2_decont.fastq", prefix=wildcards.prefix, chunk=sorted(chunks))
-
-# 4. Final rule mapping directly to the functions
-rule merge_decont_fastq:
-    input:
-        r1=get_r1_chunks,
-        r2=get_r2_chunks
+        r2=config["output"]["dedup"] + "{prefix}_R2_001_dedup.fastq",
+        idx_dir=config["databases"]["bowtie2_index_dir"]
     output:
         r1=config["output"]["decont"] + "{prefix}_R1_001_dedup_decont.fastq",
-        r2=config["output"]["decont"] + "{prefix}_R2_001_dedup_decont.fastq"
+        r2=config["output"]["decont"] + "{prefix}_R2_001_dedup_decont.fastq",
+        metrics=config["output"]["decont"] + "{prefix}_bowtie2_metrics.txt"
+    params:
+        prefix=config["databases"]["bowtie2_prefix"],
+        un_conc_template=config["output"]["decont"] + "{prefix}_R%_001_dedup_decont.fastq"
+    resources:
+        cpus_per_task=12,
+        mem_mb=32000
+    log:
+        BASE_LOG + "decont/{prefix}_bowtie2.log"
+    container:
+        config["container"] + "bowtie2.sif"
     shell:
         """
-        cat {input.r1} > {output.r1}
-        cat {input.r2} > {output.r2}
+        bowtie2 --mm \\
+            -p {resources.cpus_per_task} \\
+            --very-sensitive \\
+            -x {input.idx_dir}/{params[prefix]} \\
+            -1 {input.r1} -2 {input.r2} \\
+            --un-conc {params[un_conc_template]} \\
+            --met-file {output.metrics} -t \\
+            > /dev/null 2> {log}
         """

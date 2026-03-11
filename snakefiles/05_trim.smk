@@ -4,7 +4,7 @@ configfile: "config/config.yaml"
 BASE_LOG = config["log"]["trim"].replace("trim/", "")
 
 # Global wildcard extraction based on the raw dataset to maintain prefix consistency
-(PREFIXES,) = glob_wildcards(config["input"]["fastq"] + "{prefix}_R1_001.fastq.gz")
+(PREFIXES,) = glob_wildcards(config["output"]["decont"] + "{prefix}_R1_001_dedup_decont.fastq")
 
 rule all:
     """
@@ -59,8 +59,7 @@ rule fastp:
             --out1 {output.r1} \\
             --out2 {output.r2} \\
             --detect_adapter_for_pe \\
-            --cut_front \\
-            --cut_tail \\
+            --trim_poly_x --trim_poly_g \\
             --trim_front1 {params.trim} \\
             --trim_front2 {params.trim} \\
             --qualified_quality_phred {params.qual} \\

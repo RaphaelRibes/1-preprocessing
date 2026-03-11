@@ -1,9 +1,9 @@
 configfile: "config/config.yaml"
 
 # Define base directories for wildcards
-BASE_OUT = config["output"]["fastqc_raw"].replace("fastqc_raw/", "")
-BASE_LOG = config["log"]["fastqc_raw"].replace("fastqc_raw/", "")
 run_mode = config.get("mode", "raw")
+BASE_OUT = config["output"]["fastqc_raw"] if run_mode == "raw" else config["output"]["fastqc_clean"]
+BASE_LOG = config["log"]["fastqc_raw"] if run_mode == "raw" else config["log"]["fastqc_clean"]
 
 # Global wildcard extraction based on the raw dataset
 # Remplacement de l'extraction stricte par un préfixe global
@@ -60,7 +60,7 @@ rule FastQC:
     params:
         dir = lambda wildcards, output: os.path.dirname(output.R1_html),
     log:
-        BASE_LOG + "fastqc_{condition}/{prefix}_{suffix}.log"
+        os.path.join(BASE_LOG,  "{prefix}_{suffix}.log")
     container:
         config["container"] + "fastqc.sif"
     resources:
@@ -74,6 +74,7 @@ rule FastQC:
                 --threads {resources.cpus} \
                 --outdir {params.dir} \
                 --memory {resources.mem_mb} \
+                --dup_length 150 \
                 2> {log}
         """
 
@@ -93,7 +94,7 @@ rule MultiQC:
     params:
         report_path = lambda wildcards, output: os.path.dirname(output.report)
     log:
-        BASE_LOG + "multiqc_{condition}/multiqc.log"
+        os.path.join(BASE_LOG, "multiqc_report.log")
     container:
         config["container"] + "multiqc.sif"
     shell:

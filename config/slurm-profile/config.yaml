@@ -22,3 +22,8 @@ set-threads:
 set-resources:
   kraken2:
     cpus_per_task: 5
+  bowtie2_decont:
+    cpus_per_task: 12
+    mem_mb: 32000
+    slurm_account: "dedicated-cpu@cirad-normal"
+    runtime: 2880

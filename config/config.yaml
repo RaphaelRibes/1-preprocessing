@@ -9,8 +9,16 @@ output:
   trim: "/scratch/projects/DATA/outputs/trim/"
   fastqc_clean: "/scratch/projects/DATA/outputs/fastqc_clean/"
 
+genomes:
+  human: "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.40_GRCh38.p14/GCF_000001405.40_GRCh38.p14_genomic.fna.gz"
+  dataset: "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/023/783/085/GCA_023783085.1_ASM2378308v1/GCA_023783085.1_ASM2378308v1_genomic.fna.gz"
+  phix: "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/819/615/GCF_000819615.1_ViralProj14015/GCF_000819615.1_ViralProj14015_genomic.fna.gz"
+
 databases:
   kraken2: "databases/1-k2/"
+  genomes_dir: "databases/genomes/"
+  bowtie2_index_dir: "databases/bowtie2_index/"
+  bowtie2_prefix: "all_contaminants"
 
 # Path to the directory containing all .sif files
 container: "containers/"
@@ -20,7 +28,7 @@ params:
   fastp:
     trim: 15
     qual: 20
-    min_length: 80
+    min_length: 100
 
 log:
   fastqc_raw: "logs/fastqc_raw/"
