@@ -6,8 +6,10 @@ BASE_OUT = config["output"]["fastqc_raw"] if run_mode == "raw" else config["outp
 BASE_LOG = config["log"]["fastqc_raw"] if run_mode == "raw" else config["log"]["fastqc_clean"]
 
 # Global wildcard extraction based on the raw dataset
-# Remplacement de l'extraction stricte par un préfixe global
-(PREFIXES,) = glob_wildcards(config["input"]["fastq"] + "{prefix}_R1_001.fastq")
+if run_mode == "raw":
+    (PREFIXES,) = glob_wildcards(config["input"]["fastq"] + "{prefix}_R1_001.fastq")
+else:
+    (PREFIXES,) = glob_wildcards(config["output"]["trim"] + "{prefix}_R1_clean.fastq.gz")
 
 rule all:
     """
@@ -27,9 +29,8 @@ rule all:
     ```
     """
     input:
-        config["output"][f"fastqc_{run_mode}"] + "multiqc_report.html"
+        BASE_OUT + f"fastqc_{run_mode}/multiqc_report.html"
 
-# Helper function to dynamically map the correct input files based on the {condition} wildcard
 def get_fastqc_inputs(wildcards):
     if wildcards.condition == "raw":
         return {
@@ -38,8 +39,8 @@ def get_fastqc_inputs(wildcards):
         }
     elif wildcards.condition == "clean":
         return {
-            "R1": config["output"]["trim"] + f"{wildcards.prefix}_R1_clean.fastq",
-            "R2": config["output"]["trim"] + f"{wildcards.prefix}_R2_clean.fastq"
+            "R1": config["output"]["trim"] + f"{wildcards.prefix}_R1_clean.fastq.gz",
+            "R2": config["output"]["trim"] + f"{wildcards.prefix}_R2_clean.fastq.gz"
         }
 
 # Helper function to predict the FastQC output filename suffixes
@@ -60,7 +61,7 @@ rule FastQC:
     params:
         dir = lambda wildcards, output: os.path.dirname(output.R1_html),
     log:
-        os.path.join(BASE_LOG,  "{prefix}_{suffix}.log")
+        os.path.join(BASE_LOG, "fastqc_{condition}_{prefix}_{suffix}.log")
     container:
         config["container"] + "fastqc.sif"
     resources:
@@ -94,7 +95,7 @@ rule MultiQC:
     params:
         report_path = lambda wildcards, output: os.path.dirname(output.report)
     log:
-        os.path.join(BASE_LOG, "multiqc_report.log")
+        os.path.join(BASE_LOG, "multiqc_report_{condition}.log")
     container:
         config["container"] + "multiqc.sif"
     shell:
