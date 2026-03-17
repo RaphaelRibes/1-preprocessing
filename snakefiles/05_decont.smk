@@ -24,10 +24,24 @@ rule download_genomes:
         wget -c {params[url]} -O {output} -o {log}
         """
 
-# 2. Concatenate and build the Bowtie2 index
+# 2. Generate adapters fasta
+rule generate_adapters_fasta:
+    input:
+        csvs=expand("databases/adapters/{csv}", csv=["Sample_Index_seq1.csv", "Sample_Index_seq2.csv", "Sample_Index_seq3.csv"]),
+        script="databases/adapters/make.py"
+    output:
+        "databases/adapters/all_adapters.fasta"
+    shell:
+        """
+        cd databases/adapters
+        python make.py
+        """
+
+# 3. Concatenate and build the Bowtie2 index
 rule build_bowtie2_index:
     input:
-        expand(config["databases"]["genomes_dir"] + "{genome}.fna.gz",genome=config["genomes"].keys())
+        genomes=expand(config["databases"]["genomes_dir"] + "{genome}.fna.gz",genome=config["genomes"].keys()),
+        adapters="databases/adapters/all_adapters.fasta"
     output:
         idx_dir=directory(config["databases"]["bowtie2_index_dir"])
     params:
@@ -44,12 +58,13 @@ rule build_bowtie2_index:
         mkdir -p {output.idx_dir}
 
         # 1. Decompress safely to a temporary flat file
-        zcat {input} > {output.idx_dir}/temp_combined.fna
+        zcat {input.genomes} > {output.idx_dir}/temp_combined.fna
+        cat {input.adapters} >> {output.idx_dir}/temp_combined.fna
 
         # 2. Build the LARGE index from the flat file
-        bowtie2-build --large-index --threads {resources.cpus_per_task} \\
-            {output.idx_dir}/temp_combined.fna \\
-            {output.idx_dir}/{params[prefix]} > {log} 2>&1
+        bowtie2-build --large-index --threads {resources.cpus_per_task} \
+            {output.idx_dir}/temp_combined.fna \
+            {output.idx_dir}/{params.prefix} > {log} 2>&1
 
         # 3. Nuke the temporary flat file immediately to save storage
         rm {output.idx_dir}/temp_combined.fna
