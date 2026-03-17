@@ -33,8 +33,8 @@ rule fastp:
         r1=config["output"]["decont"] + "{prefix}_R1_001_dedup_rmadap_decont.fastq",
         r2=config["output"]["decont"] + "{prefix}_R2_001_dedup_rmadap_decont.fastq"
     output:
-        r1=config["output"]["trim"] + "{prefix}_R1_clean.fastq.gz",
-        r2=config["output"]["trim"] + "{prefix}_R2_clean.fastq.gz",
+        r1=config["output"]["trim"] + "{prefix}_R1_clean.fastq",
+        r2=config["output"]["trim"] + "{prefix}_R2_clean.fastq",
         html=config["output"]["trim"] + "reports/{prefix}_fastp.html",
         json=config["output"]["trim"] + "reports/{prefix}_fastp.json"
     params:
@@ -59,6 +59,7 @@ rule fastp:
             --out1 {output.r1} \\
             --out2 {output.r2} \\
             --detect_adapter_for_pe \\
+            --overrepresentation_analysis \\
             --trim_poly_x --trim_poly_g \\
             --trim_front1 {params.trim} \\
             --trim_front2 {params.trim} \\

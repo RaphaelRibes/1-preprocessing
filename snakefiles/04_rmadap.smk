@@ -57,7 +57,7 @@ rule fastp_rmadap:
             --out1 {output.r1} \\
             --out2 {output.r2} \\
             --detect_adapter_for_pe \\
-            --disable_quality_filtering \\
+            --overrepresentation_analysis \\
             --length_required {params.min_length} \\
             --dont_eval_duplication \\
             --html {output.html} \\
